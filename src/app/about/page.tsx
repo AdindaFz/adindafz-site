@@ -42,9 +42,6 @@ export default function AboutPage() {
             <h2 className="text-[1.75rem] font-bold tracking-tight text-[#07142b]">
               Certifications
             </h2>
-            <p className="mt-2 font-mono text-xs text-[#52607a]">
-              Self-hosted directly on this VPS (/certificates/) for instant in-browser preview.
-            </p>
             <CertificatesViewer />
           </section>
 

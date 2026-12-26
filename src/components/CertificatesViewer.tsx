@@ -21,23 +21,13 @@ export function CertificatesViewer() {
                 {cert.credentialId ? ` · ID: ${cert.credentialId}` : ""}
               </p>
             </div>
-            <div className="flex items-center gap-4 font-mono text-sm">
-              <button
-                type="button"
-                onClick={() => setSelected(cert)}
-                className="border border-[#07142b] bg-[#07142b] px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:border-[#2563eb] hover:bg-[#2563eb]"
-              >
-                Preview in site
-              </button>
-              <a
-                href={cert.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-medium text-[#2563eb] underline underline-offset-4 transition-colors duration-150 hover:text-[#07142b]"
-              >
-                Open file ↗
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSelected(cert)}
+              className="font-mono text-sm font-medium text-[#2563eb] underline underline-offset-4 transition-colors duration-150 hover:text-[#07142b]"
+            >
+              View ↗
+            </button>
           </li>
         ))}
       </ul>
