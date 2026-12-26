@@ -8,10 +8,30 @@ import {
   useTransform,
   useMotionValueEvent,
   useReducedMotion,
+  type MotionValue,
 } from "framer-motion";
-import { OPS_LOOP_STEPS, WORK_ITEMS } from "@/data/portfolio";
+import { OPS_LOOP_STEPS, WORK_ITEMS, type WorkItem } from "@/data/portfolio";
 import { WorkShowcase } from "@/components/WorkShowcase";
 import { ServerDepthVisual } from "@/components/ServerDepthVisual";
+import { ScrollFlowMotion } from "@/components/ScrollFlowMotion";
+
+function DesktopChapterFlow({
+  item,
+  index,
+  total,
+  scrollYProgress,
+}: {
+  item: WorkItem;
+  index: number;
+  total: number;
+  scrollYProgress: MotionValue<number>;
+}) {
+  const span = 0.72 / total;
+  const start = Math.max(0.2, 0.24 + index * span - span * 0.25);
+  const end = Math.min(0.98, 0.24 + (index + 1) * span + span * 0.15);
+  const cardProgress = useTransform(scrollYProgress, [start, end], [0, 1]);
+  return <ScrollFlowMotion item={item} externalProgress={cardProgress} />;
+}
 
 const CHAPTERS = [
   {
@@ -112,7 +132,6 @@ export function BaselineParallaxStage() {
 
   const trackY = useTransform(scrollYProgress, [0.2, 0.96], [0, -maxTravel]);
   const ringRotate = useTransform(scrollYProgress, [0, 0.42], [0, 220]);
-  const innerParallaxY = useTransform(scrollYProgress, [0.2, 0.96], ["6%", "-10%"]);
   const progressWidth = useTransform(scrollYProgress, [0.2, 0.96], ["0%", "100%"]);
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
@@ -402,9 +421,9 @@ export function BaselineParallaxStage() {
                 </div>
               </div>
 
-              {/* CHAPTERS 1..5: VISUAL FLOWS + CONTEXTUAL METRICS */}
+              {/* CHAPTERS 1..5: SCROLL-SCRUBBED MOTION FLOWS + CONTEXTUAL METRICS */}
               <div className="divide-y divide-[#1e355e]">
-                {WORK_ITEMS.map((item) => (
+                {WORK_ITEMS.map((item, idx) => (
                   <article key={item.slug} className="py-14">
                     <div className="flex items-baseline justify-between font-mono text-sm">
                       <span className="text-[#60a5fa]">{item.category}</span>
@@ -420,35 +439,13 @@ export function BaselineParallaxStage() {
                       </Link>
                     </h3>
 
-                    <div className="relative mt-5 h-[200px] overflow-hidden border border-[#1e355e] bg-[#0a0d14]">
-                      <motion.div
-                        style={{ y: prefersReduced ? 0 : innerParallaxY }}
-                        className="absolute inset-x-0 -top-[13%] flex h-[126%] flex-col justify-center px-8 will-change-transform"
-                      >
-                        <div className="flex flex-wrap items-center gap-3 font-mono text-sm">
-                          {item.flow.map((node, i) => (
-                            <div key={node} className="group/node flex items-center gap-3">
-                              <span
-                                data-cursor="NODE"
-                                className="border border-[#2563eb] bg-[#0c1e3c] px-3.5 py-2 text-[#f8fafc] transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[#93c5fd] hover:bg-[#13294e]"
-                              >
-                                {node}
-                              </span>
-                              {i < item.flow.length - 1 && (
-                                <span
-                                  className="inline-block text-[#60a5fa] transition-transform duration-150 group-hover/node:translate-x-0.5"
-                                  aria-hidden="true"
-                                >
-                                  →
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                        <p className="mt-4 font-mono text-sm text-[#94a3b8]">
-                          {item.stack.join(" · ")}
-                        </p>
-                      </motion.div>
+                    <div className="mt-5">
+                      <DesktopChapterFlow
+                        item={item}
+                        index={idx}
+                        total={WORK_ITEMS.length}
+                        scrollYProgress={scrollYProgress}
+                      />
                     </div>
 
                     <div className="mt-5 flex items-end justify-between gap-6">

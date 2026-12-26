@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
+import { ScrollFlowMotion } from "@/components/ScrollFlowMotion";
 
 const CATEGORIES = ["All", "Infrastructure", "Business context", "Tooling"] as const;
 
@@ -14,7 +15,6 @@ function ParallaxFlowCard({ item }: { item: WorkItem }) {
     target: ref,
     offset: ["start end", "end start"],
   });
-  const diagramY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [26, -26]);
   const cardScale = useTransform(scrollYProgress, [0, 0.25, 1], prefersReduced ? [1, 1, 1] : [0.96, 1, 0.99]);
 
   return (
@@ -37,25 +37,9 @@ function ParallaxFlowCard({ item }: { item: WorkItem }) {
         </Link>
       </h3>
 
-      {/* Spacious Obsidian diagram stage with subtle inner parallax */}
-      <div className="mt-6 overflow-hidden border border-[#1e355e] bg-[#0a0d14] p-6">
-        <motion.div
-          style={{ y: diagramY }}
-          className="flex flex-wrap items-center gap-2.5 font-mono text-sm"
-        >
-          {item.flow.map((node, idx) => (
-            <div key={node} className="flex items-center gap-2.5">
-              <span className="border border-[#2563eb] bg-[#0c1e3c] px-3 py-2 text-[#f8fafc]">
-                {node}
-              </span>
-              {idx < item.flow.length - 1 && (
-                <span className="text-[#60a5fa]" aria-hidden="true">
-                  →
-                </span>
-              )}
-            </div>
-          ))}
-        </motion.div>
+      {/* Scroll-scrubbed animated flow player (feels like a video advancing with scroll!) */}
+      <div className="mt-6">
+        <ScrollFlowMotion item={item} />
       </div>
 
       {/* Verified numbers + direct link */}
