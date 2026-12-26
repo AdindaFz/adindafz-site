@@ -489,7 +489,7 @@ export function BaselineParallaxStage() {
                 <div className="mt-4 border-t border-[#1e355e] pt-3">
                   <div className="flex items-center justify-between font-mono text-xs">
                     <span className="text-[#60a5fa]">3-layer architecture</span>
-                    <span className="text-[#94a3b8]">Scroll down — each project stays pinned while its video plays</span>
+                    <span className="text-[#94a3b8]">Scroll down to explore projects</span>
                   </div>
                   <div className="mt-1">
                     <ServerDepthVisual compact />
