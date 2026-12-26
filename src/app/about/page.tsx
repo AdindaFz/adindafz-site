@@ -1,4 +1,4 @@
-import { CERTIFICATES } from "@/data/portfolio";
+import { CertificatesViewer } from "@/components/CertificatesViewer";
 
 export default function AboutPage() {
   return (
@@ -42,24 +42,10 @@ export default function AboutPage() {
             <h2 className="text-[1.75rem] font-bold tracking-tight text-[#07142b]">
               Certifications
             </h2>
-            <ul className="mt-5 divide-y divide-[#d8dee9] border-y border-[#d8dee9]">
-              {CERTIFICATES.map((cert) => (
-                <li key={cert.name} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                  <div>
-                    <p className="text-base font-semibold text-[#0b1220]">{cert.name}</p>
-                    <p className="font-mono text-sm text-[#52607a]">{cert.issuer}</p>
-                  </div>
-                  <a
-                    href={cert.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-sm font-medium text-[#2563eb] underline underline-offset-4 transition-colors duration-150 hover:text-[#07142b]"
-                  >
-                    View certificate ↗
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-2 font-mono text-xs text-[#52607a]">
+              Self-hosted directly on this VPS (/certificates/) for instant in-browser preview.
+            </p>
+            <CertificatesViewer />
           </section>
 
           <section className="border-b border-[#d8dee9] pb-10">

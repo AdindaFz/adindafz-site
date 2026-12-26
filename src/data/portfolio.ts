@@ -469,9 +469,90 @@ export const SANITIZED_SRS_SCENARIOS = [
   },
 ];
 
-export const CERTIFICATES = [
-  { name: "MikroTik Certified Network Associate (MTCNA)", issuer: "MikroTik", url: "https://drive.google.com/drive/folders/1pcaoyoTP7hsu1EMnOjup-qNBk8Gw4GbU" },
-  { name: "Database Design & Database Programming with SQL", issuer: "Digitalent TSA / Oracle", url: "https://drive.google.com/file/d/1vPPMUAaIx9zcc5c_tMtSH9539WVorEbL/view" },
-  { name: "Introduction to IoT Security & Connecting Things", issuer: "Cisco Networking Academy", url: "https://drive.google.com/drive/folders/1pcaoyoTP7hsu1EMnOjup-qNBk8Gw4GbU" },
-  { name: "Web, JavaScript & Backend Fundamentals (4 Certificates)", issuer: "Dicoding Indonesia", url: "https://drive.google.com/drive/folders/1pcaoyoTP7hsu1EMnOjup-qNBk8Gw4GbU" },
+export interface CertificateItem {
+  name: string;
+  issuer: string;
+  date: string;
+  credentialId?: string;
+  url: string;
+  type: "pdf" | "image";
+}
+
+export const CERTIFICATES: CertificateItem[] = [
+  {
+    name: "MikroTik Certified Network Associate (MTCNA)",
+    issuer: "MikroTik",
+    date: "Apr 2025 (Valid 3 yrs)",
+    credentialId: "2504NA1396",
+    url: "/certificates/mikrotik-mtcna.pdf",
+    type: "pdf",
+  },
+  {
+    name: "HCIA-Cloud Computing V5.0 Course",
+    issuer: "Huawei Talent Online",
+    date: "Jun 2024",
+    url: "/certificates/huawei-hcia-cloud-computing.png",
+    type: "image",
+  },
+  {
+    name: "Database Design & Database Programming with SQL (180 JP)",
+    issuer: "Talent Scouting Academy · Digitalent Kominfo",
+    date: "Sep 2024",
+    credentialId: "2007340840-184/TSA/BLSDM.Kominfo/2024",
+    url: "/certificates/tsa-kominfo-database-sql.pdf",
+    type: "pdf",
+  },
+  {
+    name: "IoT Fundamentals: IoT Security",
+    issuer: "Cisco Networking Academy",
+    date: "Jan 2024",
+    url: "/certificates/cisco-iot-security.pdf",
+    type: "pdf",
+  },
+  {
+    name: "IoT Fundamentals: Connecting Things",
+    issuer: "Cisco Networking Academy",
+    date: "Nov 2023",
+    url: "/certificates/cisco-connecting-things.pdf",
+    type: "pdf",
+  },
+  {
+    name: "Web-Based Public Administration System Award",
+    issuer: "Kalurahan Salam, Gunungkidul",
+    date: "2024",
+    url: "/certificates/kalurahan-salam-web-system.pdf",
+    type: "pdf",
+  },
+  {
+    name: "Memulai Pemrograman dengan Python",
+    issuer: "Dicoding Indonesia",
+    date: "Dec 2024",
+    credentialId: "N9ZOYW62RPG5",
+    url: "/certificates/dicoding-python.pdf",
+    type: "pdf",
+  },
+  {
+    name: "Belajar Dasar AI",
+    issuer: "Dicoding Indonesia",
+    date: "Dec 2024",
+    credentialId: "1RXY25GMMXVM",
+    url: "/certificates/dicoding-dasar-ai.pdf",
+    type: "pdf",
+  },
+  {
+    name: "Belajar Dasar Visualisasi Data",
+    issuer: "Dicoding Indonesia",
+    date: "Dec 2024",
+    credentialId: "81P240YMYZOY",
+    url: "/certificates/dicoding-visualisasi-data.pdf",
+    type: "pdf",
+  },
+  {
+    name: "Belajar Machine Learning untuk Pemula",
+    issuer: "Dicoding Indonesia",
+    date: "Jan 2025",
+    credentialId: "N9ZO9DQ56XG5",
+    url: "/certificates/dicoding-machine-learning.pdf",
+    type: "pdf",
+  },
 ];
