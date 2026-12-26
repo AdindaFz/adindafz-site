@@ -61,7 +61,7 @@ function DesktopChapterPanel({
       </h3>
 
       <div className="mt-4">
-        <ScrollFlowMotion item={item} externalProgress={cardProgress} />
+        <ScrollFlowMotion item={item} externalProgress={cardProgress} isActive={active} />
       </div>
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4">

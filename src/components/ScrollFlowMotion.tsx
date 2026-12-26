@@ -69,11 +69,14 @@ interface ScrollFlowMotionProps {
   item: WorkItem;
   /** Optional external 0..1 MotionValue (used by Desktop pinned runway) */
   externalProgress?: MotionValue<number>;
+  /** True when this project is currently active on stage */
+  isActive?: boolean;
 }
 
 export function ScrollFlowMotion({
   item,
   externalProgress,
+  isActive = true,
 }: ScrollFlowMotionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -120,10 +123,16 @@ export function ScrollFlowMotion({
     };
 
     vid.addEventListener("loadeddata", snapToTarget);
+    vid.addEventListener("canplay", snapToTarget);
     vid.addEventListener("seeked", snapToTarget);
+
+    if (isActive && vid.readyState === 0) {
+      vid.load();
+    }
 
     let raf = 0;
     const syncFrame = () => {
+      targetRatioRef.current = Math.min(1, Math.max(0, activeDriver.get()));
       snapToTarget();
       raf = requestAnimationFrame(syncFrame);
     };
@@ -131,9 +140,10 @@ export function ScrollFlowMotion({
     return () => {
       cancelAnimationFrame(raf);
       vid.removeEventListener("loadeddata", snapToTarget);
+      vid.removeEventListener("canplay", snapToTarget);
       vid.removeEventListener("seeked", snapToTarget);
     };
-  }, [item.videoSrc, activeDriver]);
+  }, [item.videoSrc, activeDriver, isActive]);
 
   useEffect(() => {
     if (!isPlaying) return;
