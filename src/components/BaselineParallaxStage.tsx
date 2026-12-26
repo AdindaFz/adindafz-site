@@ -408,7 +408,7 @@ export function BaselineParallaxStage() {
                 y: activeChapter === 0 ? 0 : -24,
               }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className={`absolute inset-0 flex flex-col justify-center px-10 py-6 ${
+              className={`absolute inset-0 flex flex-col justify-start px-10 pb-4 pt-5 ${
                 activeChapter === 0 ? "pointer-events-auto z-10" : "pointer-events-none z-0"
               }`}
             >
@@ -426,12 +426,12 @@ export function BaselineParallaxStage() {
                 </div>
 
                 {/* Spacious Ops Loop */}
-                <div className="mt-5 grid grid-cols-[270px_1fr] items-center gap-6">
-                  <div className="relative mx-auto flex h-[250px] w-[270px] items-center justify-center">
+                <div className="mt-3 grid grid-cols-[240px_1fr] items-center gap-5">
+                  <div className="relative mx-auto flex h-[210px] w-[240px] items-center justify-center">
                     <motion.svg
                       style={{ rotate: prefersReduced ? 0 : ringRotate }}
                       viewBox="0 0 260 260"
-                      className="h-[205px] w-[205px]"
+                      className="h-[175px] w-[175px]"
                       aria-hidden="true"
                     >
                       <line x1="130" y1="14" x2="130" y2="246" stroke="#13294e" strokeWidth="1" />
@@ -486,12 +486,12 @@ export function BaselineParallaxStage() {
                 </div>
 
                 {/* Transparent 3-Layer Architectural SVG */}
-                <div className="mt-6 border-t border-[#1e355e] pt-5">
+                <div className="mt-4 border-t border-[#1e355e] pt-3">
                   <div className="flex items-center justify-between font-mono text-xs">
                     <span className="text-[#60a5fa]">3-layer architecture</span>
                     <span className="text-[#94a3b8]">Scroll down — each project stays pinned while its video plays</span>
                   </div>
-                  <div className="mt-2">
+                  <div className="mt-1">
                     <ServerDepthVisual compact />
                   </div>
                 </div>

@@ -45,7 +45,7 @@ export function ServerDepthVisual({ compact = false }: { compact?: boolean }) {
       onPointerUp={resetPointer}
       onPointerLeave={resetPointer}
       aria-label="Layered server infrastructure diagram: Edge and TLS, Reverse Proxy, and Applications and Database"
-      className={`relative w-full select-none ${compact ? "h-[180px] sm:h-[210px]" : "h-[240px]"}`}
+      className={`relative w-full select-none ${compact ? "h-[160px] sm:h-[175px]" : "h-[240px]"}`}
     >
       {/* Layer 1 — Background plane (0.25x scroll + subtle opposing hover tilt) */}
       <motion.svg
