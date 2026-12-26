@@ -12,7 +12,6 @@ import {
 } from "framer-motion";
 import { OPS_LOOP_STEPS, WORK_ITEMS, type WorkItem } from "@/data/portfolio";
 import { WorkShowcase } from "@/components/WorkShowcase";
-import { ServerDepthVisual } from "@/components/ServerDepthVisual";
 import { ScrollFlowMotion } from "@/components/ScrollFlowMotion";
 
 function DesktopChapterPanel({
@@ -399,7 +398,7 @@ export function BaselineParallaxStage() {
             {/* Hidden dummy ref to keep state stable */}
             <div ref={trackRef} className="hidden" aria-hidden="true" />
 
-            {/* CHAPTER 0: OPS LOOP (stays pinned until scroll >= 0.26) */}
+            {/* CHAPTER 0: OPS LOOP (spacious single focus until scroll >= 0.26) */}
             <motion.div
               aria-hidden={activeChapter !== 0}
               initial={false}
@@ -408,93 +407,87 @@ export function BaselineParallaxStage() {
                 y: activeChapter === 0 ? 0 : -24,
               }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className={`absolute inset-0 flex flex-col justify-start px-10 pb-4 pt-5 ${
+              className={`absolute inset-0 flex flex-col justify-between px-10 py-8 ${
                 activeChapter === 0 ? "pointer-events-auto z-10" : "pointer-events-none z-0"
               }`}
             >
-              <div>
-                <div className="flex items-center justify-between font-mono text-sm">
-                  <span className="text-[#60a5fa]">Ops loop</span>
-                  <a
-                    href="https://status.adindafz.my.id"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#10b981] transition-colors duration-150 hover:text-white"
+              <div className="flex items-center justify-between font-mono text-sm">
+                <span className="text-[#60a5fa]">Ops loop</span>
+                <a
+                  href="https://status.adindafz.my.id"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#10b981] transition-colors duration-150 hover:text-white"
+                >
+                  status.adindafz.my.id ↗
+                </a>
+              </div>
+
+              {/* Spacious Ops Loop */}
+              <div className="grid grid-cols-[270px_1fr] items-center gap-7">
+                <div className="relative mx-auto flex h-[250px] w-[270px] items-center justify-center">
+                  <motion.svg
+                    style={{ rotate: prefersReduced ? 0 : ringRotate }}
+                    viewBox="0 0 260 260"
+                    className="h-[205px] w-[205px]"
+                    aria-hidden="true"
                   >
-                    status.adindafz.my.id ↗
-                  </a>
+                    <line x1="130" y1="14" x2="130" y2="246" stroke="#13294e" strokeWidth="1" />
+                    <line x1="14" y1="130" x2="246" y2="130" stroke="#13294e" strokeWidth="1" />
+                    <circle cx="130" cy="130" r="102" fill="none" stroke="#1e355e" strokeWidth="1.5" strokeDasharray="6 6" />
+                    <circle cx="130" cy="130" r="60" fill="#0c1e3c" fillOpacity="0.65" stroke="#2563eb" strokeWidth="1.5" />
+                  </motion.svg>
+
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center font-mono">
+                    <span className="text-sm font-semibold text-[#60a5fa] tabular-nums">
+                      {activeOps.step} / 4
+                    </span>
+                  </div>
+
+                  {[
+                    { idx: 0, pos: "top-0 left-1/2 -translate-x-1/2" },
+                    { idx: 1, pos: "right-0 top-1/2 -translate-y-1/2" },
+                    { idx: 2, pos: "bottom-0 left-1/2 -translate-x-1/2" },
+                    { idx: 3, pos: "left-0 top-1/2 -translate-y-1/2" },
+                  ].map(({ idx, pos }) => {
+                    const st = OPS_LOOP_STEPS[idx];
+                    const selected = idx === opsIndex;
+                    return (
+                      <button
+                        key={st.title}
+                        type="button"
+                        data-cursor={`STEP ${st.step}`}
+                        onMouseEnter={() => setOpsIndex(idx)}
+                        onClick={() => setOpsIndex(idx)}
+                        className={`absolute ${pos} border px-2.5 py-1 font-mono text-sm transition-[background-color,border-color,color,transform] duration-150 hover:scale-105 ${
+                          selected
+                            ? "border-[#60a5fa] bg-[#2563eb] text-white"
+                            : "border-[#27406b] bg-[#0a0d14] text-[#cbd5e1] hover:border-[#60a5fa] hover:text-white"
+                        }`}
+                      >
+                        {st.title}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Spacious Ops Loop */}
-                <div className="mt-3 grid grid-cols-[240px_1fr] items-center gap-5">
-                  <div className="relative mx-auto flex h-[210px] w-[240px] items-center justify-center">
-                    <motion.svg
-                      style={{ rotate: prefersReduced ? 0 : ringRotate }}
-                      viewBox="0 0 260 260"
-                      className="h-[175px] w-[175px]"
-                      aria-hidden="true"
-                    >
-                      <line x1="130" y1="14" x2="130" y2="246" stroke="#13294e" strokeWidth="1" />
-                      <line x1="14" y1="130" x2="246" y2="130" stroke="#13294e" strokeWidth="1" />
-                      <circle cx="130" cy="130" r="102" fill="none" stroke="#1e355e" strokeWidth="1.5" strokeDasharray="6 6" />
-                      <circle cx="130" cy="130" r="60" fill="#0c1e3c" fillOpacity="0.65" stroke="#2563eb" strokeWidth="1.5" />
-                    </motion.svg>
-
-                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center font-mono">
-                      <span className="text-sm font-semibold text-[#60a5fa] tabular-nums">
-                        {activeOps.step} / 4
-                      </span>
-                    </div>
-
-                    {[
-                      { idx: 0, pos: "top-0 left-1/2 -translate-x-1/2" },
-                      { idx: 1, pos: "right-0 top-1/2 -translate-y-1/2" },
-                      { idx: 2, pos: "bottom-0 left-1/2 -translate-x-1/2" },
-                      { idx: 3, pos: "left-0 top-1/2 -translate-y-1/2" },
-                    ].map(({ idx, pos }) => {
-                      const st = OPS_LOOP_STEPS[idx];
-                      const selected = idx === opsIndex;
-                      return (
-                        <button
-                          key={st.title}
-                          type="button"
-                          data-cursor={`STEP ${st.step}`}
-                          onMouseEnter={() => setOpsIndex(idx)}
-                          onClick={() => setOpsIndex(idx)}
-                          className={`absolute ${pos} border px-2.5 py-1 font-mono text-sm transition-[background-color,border-color,color,transform] duration-150 hover:scale-105 ${
-                            selected
-                              ? "border-[#60a5fa] bg-[#2563eb] text-white"
-                              : "border-[#27406b] bg-[#0a0d14] text-[#cbd5e1] hover:border-[#60a5fa] hover:text-white"
-                          }`}
-                        >
-                          {st.title}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Human-friendly status box */}
-                  <div className="border border-[#1e355e] bg-[#0a0d14] p-5 font-mono text-sm">
-                    <p className="font-semibold text-[#60a5fa]">
-                      {activeOps.step}. {activeOps.title}
-                    </p>
-                    <p className="mt-2 font-sans text-base text-[#f8fafc]">{activeOps.summary}</p>
-                    <p className="mt-4 border-t border-[#1e355e] pt-3 text-[#10b981]">
-                      {activeOps.output}
-                    </p>
-                  </div>
+                {/* Human-friendly status box */}
+                <div className="border border-[#1e355e] bg-[#0a0d14] p-6 font-mono text-sm">
+                  <p className="font-semibold text-[#60a5fa]">
+                    {activeOps.step}. {activeOps.title}
+                  </p>
+                  <p className="mt-2 font-sans text-base leading-relaxed text-[#f8fafc]">
+                    {activeOps.summary}
+                  </p>
+                  <p className="mt-4 border-t border-[#1e355e] pt-3 text-[#10b981]">
+                    {activeOps.output}
+                  </p>
                 </div>
+              </div>
 
-                {/* Transparent 3-Layer Architectural SVG */}
-                <div className="mt-4 border-t border-[#1e355e] pt-3">
-                  <div className="flex items-center justify-between font-mono text-xs">
-                    <span className="text-[#60a5fa]">3-layer architecture</span>
-                    <span className="text-[#94a3b8]">Scroll down to explore projects</span>
-                  </div>
-                  <div className="mt-1">
-                    <ServerDepthVisual compact />
-                  </div>
-                </div>
+              <div className="flex items-center justify-between border-t border-[#1e355e] pt-4 font-mono text-xs text-[#94a3b8]">
+                <span>Scroll down to explore projects ↓</span>
+                <span className="text-[#60a5fa]">1 / 6</span>
               </div>
             </motion.div>
 
@@ -606,13 +599,8 @@ export function BaselineParallaxStage() {
                   />
                 </div>
 
-                {/* Transparent 3-Layer 2.5D Server Stack */}
-                <div className="mt-3">
-                  <ServerDepthVisual compact />
-                </div>
-
                 {/* Interactive Ops Loop Steps (auto-scrubbed by scroll + tappable) */}
-                <div className="mt-2 grid grid-cols-2 gap-2">
+                <div className="mt-4 grid grid-cols-2 gap-2">
                   {OPS_LOOP_STEPS.map((st, idx) => (
                     <button
                       key={st.title}
