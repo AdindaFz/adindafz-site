@@ -185,9 +185,8 @@ export function ScrollFlowMotion({
             ↗
           </a>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1e355e] bg-[#0a0d14] px-4 py-2.5 font-mono text-[11px] text-[#94a3b8]">
+        <div className="border-t border-[#1e355e] bg-[#0a0d14] px-4 py-2.5 font-mono text-[11px] text-[#94a3b8]">
           <span>{item.stack.join(" · ")}</span>
-          <span className="text-[#60a5fa]">16:9 Motion Reel</span>
         </div>
       </div>
     );

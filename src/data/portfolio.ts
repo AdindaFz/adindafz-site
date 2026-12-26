@@ -84,6 +84,7 @@ export const WORK_ITEMS: WorkItem[] = [
     summary: "An Ubuntu 24.04 server hardened from scratch with SSH keys, UFW, Fail2ban, Nginx security headers, daily SHA256 backups, and Uptime Kuma Telegram alerts.",
     liveUrl: "https://status.adindafz.my.id/",
     liveLabel: "Open live status ↗",
+    videoSrc: "/videos/vps-blueprint.mp4",
     flow: ["SumoPod DNS", "UFW (22, 80, 443)", "Nginx Hardened TLS", "Static + Kuma + Cron Backup"],
     metrics: [
       { value: "1", label: "Self-managed VPS (2 GB RAM)" },
@@ -173,6 +174,7 @@ export const WORK_ITEMS: WorkItem[] = [
     status: "Production",
     title: "ERP and LMS server infrastructure",
     summary: "Production Linux, Nginx, Cloudflare, PostgreSQL, and AWS SES infrastructure supporting internal operations and monthly learners.",
+    videoSrc: "/videos/erp-lms-infra.mp4",
     flow: ["Cloudflare", "Nginx reverse proxy", "Next.js", "PostgreSQL + AWS SES"],
     metrics: [
       { value: "5", label: "Internal ERP users" },
@@ -201,6 +203,7 @@ export const WORK_ITEMS: WorkItem[] = [
     status: "Differentiator",
     title: "Business context behind the servers",
     summary: "Why knowing requirements, role-based access, and database migrations makes infrastructure decisions safer for real users.",
+    videoSrc: "/videos/business-context.mp4",
     flow: ["Requirements", "4-role RBAC", "Excel to Postgres", "UAT verification"],
     metrics: [
       { value: "287", label: "Pages in LMS specification" },
@@ -230,6 +233,7 @@ export const WORK_ITEMS: WorkItem[] = [
     status: "Supporting tooling",
     title: "Scheduled content workflows",
     summary: "A self-hosted six-stage n8n workflow maintained for daily content operations across web domains. Useful tooling, not my main focus.",
+    videoSrc: "/videos/scheduled-workflows.mp4",
     flow: ["Sheets queue", "SERPER", "Keyword map", "Section writers", "SEO audit", "Google Docs"],
     metrics: [
       { value: "11", label: "Scheduled web domains" },
