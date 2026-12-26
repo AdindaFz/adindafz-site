@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useScroll,
   useTransform,
@@ -40,7 +41,7 @@ function DesktopChapterPanel({
         opacity: active ? 1 : 0,
         y: active ? 0 : 18,
       }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
       className={`absolute inset-0 flex flex-col justify-center px-10 py-6 ${
         active ? "pointer-events-auto z-10" : "pointer-events-none z-0"
       }`}
@@ -345,39 +346,51 @@ export function BaselineParallaxStage() {
                 </motion.a>
               </div>
             ) : (
-              /* Minimal Synced Dark-Blue Sidebar */
-              <motion.div
-                key={currentChap.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="flex h-full flex-col justify-between px-12 py-10 text-[#f8fafc]"
-              >
-                <div className="pt-4">
-                  <p className="font-mono text-sm text-[#60a5fa]">{currentChap.label}</p>
-                  <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white">
-                    {currentChap.title}
-                  </h2>
-                  <Link
-                    href={currentChap.href}
-                    className="mt-7 inline-block bg-white px-5 py-3 font-mono text-sm font-medium text-[#07142b] transition-colors duration-150 hover:bg-[#60a5fa]"
+              /* Minimal Synced Dark-Blue Sidebar with smooth cross-slide */
+              <div className="flex h-full flex-col justify-between px-12 py-10 text-[#f8fafc]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={currentChap.id}
+                    initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -14 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className="pt-4"
                   >
-                    {currentChap.cta}
-                  </Link>
-                </div>
+                    <p className="font-mono text-sm text-[#60a5fa]">{currentChap.label}</p>
+                    <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white">
+                      {currentChap.title}
+                    </h2>
+                    <Link
+                      href={currentChap.href}
+                      className="mt-7 inline-block bg-white px-5 py-3 font-mono text-sm font-medium text-[#07142b] transition-colors duration-150 hover:bg-[#60a5fa]"
+                    >
+                      {currentChap.cta}
+                    </Link>
+                  </motion.div>
+                </AnimatePresence>
 
                 <div className="border-t border-[#1e355e] pt-5">
-                  <div className="flex items-baseline justify-between font-mono">
-                    <div>
-                      <p className="text-3xl font-semibold text-[#10b981] tabular-nums">
-                        {currentChap.metric}
-                      </p>
-                      <p className="mt-0.5 text-sm text-[#94a3b8]">{currentChap.metricLabel}</p>
-                    </div>
-                    <span className="text-sm text-[#60a5fa] tabular-nums">
-                      {activeChapter + 1} / {CHAPTERS.length}
-                    </span>
-                  </div>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={currentChap.id}
+                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      className="flex items-baseline justify-between font-mono"
+                    >
+                      <div>
+                        <p className="text-3xl font-semibold text-[#10b981] tabular-nums">
+                          {currentChap.metric}
+                        </p>
+                        <p className="mt-0.5 text-sm text-[#94a3b8]">{currentChap.metricLabel}</p>
+                      </div>
+                      <span className="text-sm text-[#60a5fa] tabular-nums">
+                        {activeChapter + 1} / {CHAPTERS.length}
+                      </span>
+                    </motion.div>
+                  </AnimatePresence>
                   <div className="mt-4 h-[2px] w-full bg-[#1e355e]">
                     <motion.div
                       style={{ width: progressWidth }}
@@ -385,7 +398,7 @@ export function BaselineParallaxStage() {
                     />
                   </div>
                 </div>
-              </motion.div>
+              </div>
             )}
           </div>
 
@@ -406,7 +419,7 @@ export function BaselineParallaxStage() {
                 opacity: activeChapter === 0 ? 1 : 0,
                 y: activeChapter === 0 ? 0 : -24,
               }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
               className={`absolute inset-0 flex flex-col justify-between px-10 py-8 ${
                 activeChapter === 0 ? "pointer-events-auto z-10" : "pointer-events-none z-0"
               }`}
