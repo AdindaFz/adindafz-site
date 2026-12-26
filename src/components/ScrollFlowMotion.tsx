@@ -85,29 +85,6 @@ export function ScrollFlowMotion({
   // Scroll-scrubbed MP4 playback: advances & rewinds smoothly ONLY with user scroll
   const targetRatioRef = useRef(0);
 
-  useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid || !item.videoSrc) return;
-    vid.pause();
-
-    let raf = 0;
-    const syncFrame = () => {
-      if (vid.readyState >= 1 && Number.isFinite(vid.duration) && vid.duration > 0) {
-        const targetTime = Math.min(
-          vid.duration - 0.04,
-          Math.max(0, targetRatioRef.current * (vid.duration - 0.04))
-        );
-        const diff = targetTime - vid.currentTime;
-        if (Math.abs(diff) > 0.015) {
-          vid.currentTime = vid.currentTime + diff * 0.25;
-        }
-      }
-      raf = requestAnimationFrame(syncFrame);
-    };
-    raf = requestAnimationFrame(syncFrame);
-    return () => cancelAnimationFrame(raf);
-  }, [item.videoSrc]);
-
   // Local viewport scroll progress (used on Mobile/Tablet & fallback)
   const { scrollYProgress: localScroll } = useScroll({
     target: containerRef,
@@ -120,6 +97,43 @@ export function ScrollFlowMotion({
   // Unified 0..1 driver
   const scrollDriver = externalProgress ?? localScroll;
   const activeDriver = isPlaying ? playProgress : scrollDriver;
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || !item.videoSrc) return;
+    vid.pause();
+    targetRatioRef.current = Math.min(1, Math.max(0, activeDriver.get()));
+
+    const snapToTarget = () => {
+      if (
+        vid.readyState >= 1 &&
+        !vid.seeking &&
+        Number.isFinite(vid.duration) &&
+        vid.duration > 0
+      ) {
+        const usable = Math.max(0.1, vid.duration - 0.05);
+        const targetTime = Math.min(usable, Math.max(0.02, targetRatioRef.current * usable));
+        if (Math.abs(targetTime - vid.currentTime) > 0.03) {
+          vid.currentTime = targetTime;
+        }
+      }
+    };
+
+    vid.addEventListener("loadeddata", snapToTarget);
+    vid.addEventListener("seeked", snapToTarget);
+
+    let raf = 0;
+    const syncFrame = () => {
+      snapToTarget();
+      raf = requestAnimationFrame(syncFrame);
+    };
+    raf = requestAnimationFrame(syncFrame);
+    return () => {
+      cancelAnimationFrame(raf);
+      vid.removeEventListener("loadeddata", snapToTarget);
+      vid.removeEventListener("seeked", snapToTarget);
+    };
+  }, [item.videoSrc, activeDriver]);
 
   useEffect(() => {
     if (!isPlaying) return;
