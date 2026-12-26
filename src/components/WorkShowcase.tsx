@@ -14,12 +14,14 @@ function ParallaxFlowCard({ item }: { item: WorkItem }) {
     target: ref,
     offset: ["start end", "end start"],
   });
-  const diagramY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [16, -16]);
+  const diagramY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [26, -26]);
+  const cardScale = useTransform(scrollYProgress, [0, 0.25, 1], prefersReduced ? [1, 1, 1] : [0.96, 1, 0.99]);
 
   return (
-    <article
+    <motion.article
       ref={ref}
-      className="border-b border-[#1e355e] py-12 first:pt-0 last:border-b-0 last:pb-0"
+      style={{ scale: cardScale }}
+      className="origin-center border-b border-[#1e355e] py-12 first:pt-0 last:border-b-0 last:pb-0 will-change-transform"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-sm">
         <span className="text-[#60a5fa]">{item.category}</span>
@@ -88,7 +90,7 @@ function ParallaxFlowCard({ item }: { item: WorkItem }) {
           </Link>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
 

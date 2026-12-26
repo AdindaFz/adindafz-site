@@ -22,11 +22,12 @@ export function ServerDepthVisual({ compact = false }: { compact?: boolean }) {
   const midY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [34, -34]);
   const frontY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [54, -54]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReduced || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setHovered(true);
     setPointer({ x: nx, y: ny });
   };
 
@@ -39,11 +40,12 @@ export function ServerDepthVisual({ compact = false }: { compact?: boolean }) {
     <div
       ref={ref}
       data-cursor="2.5D DEPTH"
-      onMouseEnter={() => setHovered(true)}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={resetPointer}
+      onPointerEnter={() => setHovered(true)}
+      onPointerMove={handlePointerMove}
+      onPointerUp={resetPointer}
+      onPointerLeave={resetPointer}
       aria-label="Layered server infrastructure diagram: Edge and TLS, Reverse Proxy, and Applications and Database"
-      className={`relative w-full select-none ${compact ? "h-[210px]" : "h-[240px]"}`}
+      className={`relative w-full select-none ${compact ? "h-[180px] sm:h-[210px]" : "h-[240px]"}`}
     >
       {/* Layer 1 — Background plane (0.25x scroll + subtle opposing hover tilt) */}
       <motion.svg

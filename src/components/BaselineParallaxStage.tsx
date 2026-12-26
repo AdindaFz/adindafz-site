@@ -66,15 +66,25 @@ export function BaselineParallaxStage() {
     offset: ["start start", "end end"],
   });
 
-  // Mobile & Tablet smooth scroll parallax progress
+  // Mobile & Tablet pinned sticky curtain parallax progress
   const { scrollYProgress: mobileScroll } = useScroll({
     target: mobileHeroRef,
-    offset: ["start start", "end start"],
+    offset: ["start start", "end end"],
   });
-  const mobileHeadingY = useTransform(mobileScroll, [0, 1], prefersReduced ? [0, 0] : [0, -36]);
-  const mobileCobaltY = useTransform(mobileScroll, [0, 1], prefersReduced ? [0, 0] : [18, -28]);
-  const mobileLoopY = useTransform(mobileScroll, [0, 1], prefersReduced ? [0, 0] : [28, -22]);
-  const mobileRingRotate = useTransform(mobileScroll, [0, 1], prefersReduced ? [0, 0] : [0, 95]);
+  const mobileGridY = useTransform(mobileScroll, [0, 1], prefersReduced ? [0, 0] : [0, -48]);
+  const mobileHeadingY = useTransform(mobileScroll, [0, 0.55, 1], prefersReduced ? [0, 0, 0] : [0, -48, -88]);
+  const mobileHeadingScale = useTransform(mobileScroll, [0, 0.6, 1], prefersReduced ? [1, 1, 1] : [1, 0.94, 0.9]);
+  const mobileHeadingOpacity = useTransform(mobileScroll, [0, 0.45, 0.72], prefersReduced ? [1, 1, 1] : [1, 0.4, 0.08]);
+  const mobileCurtainY = useTransform(mobileScroll, [0, 0.52, 1], prefersReduced ? ["0%", "0%", "0%"] : ["54%", "0%", "0%"]);
+  const mobileCobaltY = useTransform(mobileScroll, [0, 0.65, 1], prefersReduced ? [0, 0, 0] : [28, 0, -6]);
+  const mobileRingRotate = useTransform(mobileScroll, [0, 1], prefersReduced ? [0, 0] : [0, 220]);
+  const mobileProgressWidth = useTransform(mobileScroll, [0, 1], ["0%", "100%"]);
+
+  useMotionValueEvent(mobileScroll, "change", (latest) => {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) return;
+    const step = Math.min(3, Math.max(0, Math.floor(latest * 4)));
+    setOpsIndex(step);
+  });
 
   // Desktop Grid Morph: starts cleanly aligned at 50vw (matches Header 50/50 divider!) -> expands to 64vw
   const colRight = useTransform(scrollYProgress, [0, 0.22, 1], [50, 64, 64]);
@@ -453,12 +463,25 @@ export function BaselineParallaxStage() {
                         ))}
                       </div>
 
-                      <Link
-                        href={`/work/${item.slug}/`}
-                        className="font-mono text-sm font-medium text-white underline underline-offset-4 transition-colors duration-150 hover:text-[#60a5fa]"
-                      >
-                        Open ↗
-                      </Link>
+                      <div className="flex items-center gap-4">
+                        {item.liveUrl && (
+                          <a
+                            href={item.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-cursor="LIVE ↗"
+                            className="border border-[#2563eb] bg-[#0c1e3c] px-3 py-1.5 font-mono text-sm font-medium text-[#60a5fa] transition-colors duration-150 hover:bg-[#2563eb] hover:text-white"
+                          >
+                            {item.liveLabel ?? "Live ↗"}
+                          </a>
+                        )}
+                        <Link
+                          href={`/work/${item.slug}/`}
+                          className="font-mono text-sm font-medium text-white underline underline-offset-4 transition-colors duration-150 hover:text-[#60a5fa]"
+                        >
+                          Open ↗
+                        </Link>
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -473,110 +496,158 @@ export function BaselineParallaxStage() {
         </motion.div>
       </div>
 
-      {/* ==================== TABLET (768–1023px) & MOBILE (<768px): REAL SMOOTH PARALLAX ==================== */}
+      {/* ==================== TABLET (768–1023px) & MOBILE (<768px): PINNED CURTAIN PARALLAX ==================== */}
       <div className="lg:hidden">
+        {/* Sticky Parallax Runway (200vh -> unmistakable 3-layer depth on phone & tablet!) */}
         <section
           ref={mobileHeroRef}
-          className="relative overflow-hidden border-b border-[#d8dee9] bg-[#f7f8fa]"
+          className="relative h-[200vh] bg-[#f7f8fa]"
         >
-          {/* Subtle symmetric background grid */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(203,213,225,0.45)_1px,transparent_1px),linear-gradient(to_bottom,rgba(203,213,225,0.45)_1px,transparent_1px)] bg-[size:50%_25%]"
-          />
-
-          {/* Layer 2 — Parallax Headline */}
-          <motion.div
-            style={{ y: mobileHeadingY }}
-            className="relative z-10 border-b border-[#d8dee9] px-6 pb-8 pt-10 will-change-transform md:px-10"
-          >
-            <h1 className="text-[2.4rem] font-bold leading-[0.98] tracking-[-0.04em] text-[#07142b] md:text-5xl">
-              Keeping servers reliable, and knowing what they serve.
-            </h1>
-            <p className="mt-4 font-mono text-sm text-[#52607a]">
-              IT Officer · Yogyakarta (Flexible)
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href="#mobile-work"
-                className="bg-[#07142b] px-5 py-3 font-mono text-sm font-medium text-white"
-              >
-                See work ↗
-              </a>
-              <a
-                href="https://status.adindafz.my.id"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border border-[#0b1220] bg-white px-5 py-3 font-mono text-sm font-medium text-[#0b1220]"
-              >
-                Live status ↗
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Layer 3 — Parallax Interactive Blocks (Tablet 2-col / Mobile stacked) */}
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-2">
-            {/* Dark Blue Ops Loop + 3-Layer Transparent SVG */}
+          <div className="sticky top-[67px] h-[calc(100svh-67px)] w-full overflow-hidden border-b border-[#1e355e]">
+            {/* LAYER 1 (z-0, 0.25x): Drifting symmetric hairline grid */}
             <motion.div
-              style={{ y: mobileLoopY }}
-              className="bg-[#07142b] p-6 text-[#f8fafc] will-change-transform md:order-2 md:p-8"
+              style={{ y: mobileGridY }}
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-y-12 inset-x-0 z-0 bg-[linear-gradient(to_right,rgba(203,213,225,0.5)_1px,transparent_1px),linear-gradient(to_bottom,rgba(203,213,225,0.5)_1px,transparent_1px)] bg-[size:50%_25%] will-change-transform"
+            />
+
+            {/* LAYER 2 (z-10, 0.6x): Receding Hero Headline & CTAs */}
+            <motion.div
+              style={{
+                y: mobileHeadingY,
+                scale: mobileHeadingScale,
+                opacity: mobileHeadingOpacity,
+              }}
+              className="relative z-10 origin-top px-6 pt-8 pb-6 will-change-transform md:px-10 md:pt-10"
             >
-              <div className="flex items-center justify-between font-mono text-sm">
-                <span className="text-[#60a5fa]">Ops loop</span>
-                <motion.span
-                  style={{ rotate: mobileRingRotate }}
-                  className="inline-block text-[#60a5fa]"
-                  aria-hidden="true"
+              <h1 className="max-w-[15ch] text-[2.25rem] font-bold leading-[0.96] tracking-[-0.04em] text-[#07142b] sm:text-[2.75rem] md:text-5xl">
+                Keeping servers reliable, and knowing what they serve.
+              </h1>
+              <p className="mt-3 font-mono text-xs text-[#52607a] sm:text-sm">
+                IT Officer · Yogyakarta (Flexible)
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <a
+                  href="#mobile-work"
+                  className="bg-[#07142b] px-4 py-2.5 font-mono text-xs font-medium text-white sm:px-5 sm:py-3 sm:text-sm"
                 >
-                  ↻
-                </motion.span>
-              </div>
-
-              <div className="mt-3">
-                <ServerDepthVisual compact />
-              </div>
-
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {OPS_LOOP_STEPS.map((st, idx) => (
-                  <button
-                    key={st.title}
-                    type="button"
-                    onClick={() => setOpsIndex(idx)}
-                    className={`min-h-[44px] border px-3 py-2 text-left font-mono text-sm transition-colors duration-150 ${
-                      idx === opsIndex
-                        ? "border-[#60a5fa] bg-[#2563eb] text-white"
-                        : "border-[#1e355e] bg-[#0a0d14] text-[#cbd5e1]"
-                    }`}
-                  >
-                    {st.step}. {st.title}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-3 border border-[#1e355e] bg-[#0a0d14] p-4 text-sm">
-                <p className="text-[#f8fafc]">{activeOps.summary}</p>
-                <p className="mt-2 font-mono text-[#10b981]">{activeOps.output}</p>
+                  See work ↗
+                </a>
+                <a
+                  href="https://adindafz.my.id/radar/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-[#2563eb] px-4 py-2.5 font-mono text-xs font-medium text-white sm:px-5 sm:py-3 sm:text-sm"
+                >
+                  Incident Radar ↗
+                </a>
+                <a
+                  href="https://status.adindafz.my.id"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-[#0b1220] bg-white px-4 py-2.5 font-mono text-xs font-medium text-[#0b1220] sm:px-5 sm:py-3 sm:text-sm"
+                >
+                  Live status ↗
+                </a>
               </div>
             </motion.div>
 
-            {/* Cobalt + Focus 2-Cell Parallax Strip */}
+            {/* LAYER 3 (z-20, 1.15x): Rising Dark-Blue Ops Curtain */}
             <motion.div
-              style={{ y: mobileCobaltY }}
-              className="grid grid-cols-2 will-change-transform md:order-1"
+              style={{ y: mobileCurtainY }}
+              className="absolute inset-x-0 bottom-0 top-0 z-20 flex flex-col justify-start gap-4 border-t border-[#1e355e] bg-[#07142b] p-5 text-[#f8fafc] shadow-[0_-20px_50px_rgba(7,20,43,0.35)] will-change-transform sm:p-7 md:justify-center md:gap-6 md:p-10"
             >
-              <div className="flex flex-col justify-between bg-[#2563eb] p-6 text-white">
-                <span className="font-mono text-sm font-semibold">adindafz.my.id</span>
-                <div className="mt-6 font-mono text-sm">
-                  <p className="font-semibold">Ubuntu 24.04</p>
-                  <p className="text-[#dbeafe]">Nginx + TLS · UP</p>
+              <div>
+                <div className="flex items-center justify-between font-mono text-xs sm:text-sm">
+                  <span className="text-[#60a5fa]">
+                    Ops loop · {activeOps.step} / 4
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <motion.span
+                      style={{ rotate: mobileRingRotate }}
+                      className="inline-block text-base text-[#60a5fa]"
+                      aria-hidden="true"
+                    >
+                      ↻
+                    </motion.span>
+                    <a
+                      href="https://status.adindafz.my.id"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#10b981]"
+                    >
+                      status ↗
+                    </a>
+                  </div>
+                </div>
+
+                {/* Scroll progress hairline */}
+                <div className="mt-2.5 h-[2px] w-full bg-[#1e355e]">
+                  <motion.div
+                    style={{ width: mobileProgressWidth }}
+                    className="h-full bg-[#60a5fa]"
+                  />
+                </div>
+
+                {/* Transparent 3-Layer 2.5D Server Stack */}
+                <div className="mt-3">
+                  <ServerDepthVisual compact />
+                </div>
+
+                {/* Interactive Ops Loop Steps (auto-scrubbed by scroll + tappable) */}
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {OPS_LOOP_STEPS.map((st, idx) => (
+                    <button
+                      key={st.title}
+                      type="button"
+                      onClick={() => setOpsIndex(idx)}
+                      className={`min-h-[40px] border px-3 py-1.5 text-left font-mono text-xs transition-colors duration-150 sm:text-sm ${
+                        idx === opsIndex
+                          ? "border-[#60a5fa] bg-[#2563eb] text-white"
+                          : "border-[#1e355e] bg-[#0a0d14] text-[#cbd5e1]"
+                      }`}
+                    >
+                      {st.step}. {st.title}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-2.5 border border-[#1e355e] bg-[#0a0d14] p-3.5 text-xs sm:text-sm">
+                  <p className="text-[#f8fafc]">{activeOps.summary}</p>
+                  <p className="mt-1.5 font-mono text-[#10b981]">{activeOps.output}</p>
                 </div>
               </div>
-              <div className="flex flex-col justify-between bg-[#0a0d14] p-6 text-[#f8fafc]">
-                <span className="font-mono text-sm font-semibold text-[#60a5fa]">Focus</span>
-                <div className="mt-6 font-mono text-sm">
-                  <p className="text-white">Self-hosted Linux</p>
-                  <p className="text-[#94a3b8]">Business-aware ops</p>
-                </div>
-              </div>
+
+              {/* Bottom 2-cell Cobalt + Radar Strip */}
+              <motion.div
+                style={{ y: mobileCobaltY }}
+                className="mt-3 grid grid-cols-2 gap-px border border-[#1e355e] bg-[#1e355e] will-change-transform"
+              >
+                <a
+                  href="https://status.adindafz.my.id"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col justify-between bg-[#2563eb] p-3.5 text-white"
+                >
+                  <span className="font-mono text-xs font-semibold">adindafz.my.id ↗</span>
+                  <span className="mt-2 font-mono text-[11px] text-[#dbeafe]">
+                    Ubuntu 24.04 · UP
+                  </span>
+                </a>
+                <a
+                  href="https://adindafz.my.id/radar/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col justify-between bg-[#0a0d14] p-3.5 text-[#f8fafc]"
+                >
+                  <span className="font-mono text-xs font-semibold text-[#60a5fa]">
+                    Incident Radar ↗
+                  </span>
+                  <span className="mt-2 font-mono text-[11px] text-[#94a3b8]">
+                    5 rules · ~25 MB RAM
+                  </span>
+                </a>
+              </motion.div>
             </motion.div>
           </div>
         </section>
