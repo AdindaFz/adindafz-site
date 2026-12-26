@@ -39,29 +39,31 @@ export function CertificatesViewer() {
                   </span>
                   <div className="min-w-0">
                     <p
-                      className={`truncate text-sm font-semibold sm:text-[15px] ${
+                      className={`text-sm font-semibold leading-snug sm:truncate sm:text-[15px] ${
                         isActive ? "text-white" : "text-[#0b1220]"
                       }`}
                     >
                       {cert.name}
                     </p>
                     <p
-                      className={`mt-0.5 truncate font-mono text-xs ${
+                      className={`mt-1 font-mono text-xs leading-relaxed sm:mt-0.5 sm:truncate ${
                         isActive ? "text-[#cbd5e1]" : "text-[#52607a]"
                       }`}
                     >
                       {cert.issuer} · {cert.date}
-                      {cert.credentialId ? ` · ${cert.credentialId}` : ""}
+                      {cert.credentialId ? (
+                        <span className="hidden sm:inline"> · {cert.credentialId}</span>
+                      ) : null}
                     </p>
                   </div>
                 </div>
 
                 <span
                   aria-hidden="true"
-                  className={`shrink-0 font-mono text-xs transition-transform duration-150 ${
+                  className={`shrink-0 font-mono text-sm transition-transform duration-150 ${
                     isActive
-                      ? "translate-x-0 text-[#60a5fa]"
-                      : "-translate-x-1 text-[#94a3b8] opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                      ? "translate-x-0 text-[#60a5fa] opacity-100"
+                      : "text-[#2563eb] opacity-100 lg:-translate-x-1 lg:text-[#94a3b8] lg:opacity-0 lg:group-hover:translate-x-0 lg:group-hover:opacity-100"
                   }`}
                 >
                   ↗
