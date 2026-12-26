@@ -82,29 +82,31 @@ export function ScrollFlowMotion({
   const [activeStep, setActiveStep] = useState(0);
   const [timecode, setTimecode] = useState("00:00");
 
-  // Auto-play/pause real MP4 showreel strictly when visible in viewport
+  // Scroll-scrubbed MP4 playback: advances & rewinds smoothly ONLY with user scroll
+  const targetRatioRef = useRef(0);
+
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid || !item.videoSrc) return;
-    if (prefersReduced) {
-      vid.pause();
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            vid.play().catch(() => {});
-          } else {
-            vid.pause();
-          }
+    vid.pause();
+
+    let raf = 0;
+    const syncFrame = () => {
+      if (vid.readyState >= 1 && Number.isFinite(vid.duration) && vid.duration > 0) {
+        const targetTime = Math.min(
+          vid.duration - 0.04,
+          Math.max(0, targetRatioRef.current * (vid.duration - 0.04))
+        );
+        const diff = targetTime - vid.currentTime;
+        if (Math.abs(diff) > 0.015) {
+          vid.currentTime = vid.currentTime + diff * 0.25;
         }
-      },
-      { threshold: 0.25 }
-    );
-    io.observe(vid);
-    return () => io.disconnect();
-  }, [item.videoSrc, prefersReduced]);
+      }
+      raf = requestAnimationFrame(syncFrame);
+    };
+    raf = requestAnimationFrame(syncFrame);
+    return () => cancelAnimationFrame(raf);
+  }, [item.videoSrc]);
 
   // Local viewport scroll progress (used on Mobile/Tablet & fallback)
   const { scrollYProgress: localScroll } = useScroll({
@@ -141,6 +143,7 @@ export function ScrollFlowMotion({
 
   useMotionValueEvent(activeDriver, "change", (v) => {
     const clamped = Math.min(1, Math.max(0, v));
+    targetRatioRef.current = clamped;
     const idx = Math.min(nodes.length - 1, Math.floor(clamped * nodes.length));
     setActiveStep(idx);
     const secs = (clamped * 4).toFixed(1).padStart(4, "0");
@@ -154,25 +157,23 @@ export function ScrollFlowMotion({
 
   const nodeXs = [84, 241, 399, 556];
 
-  // Baseline.agency-style full-bleed 16:9 kinetic MP4 showreel when videoSrc is ready
+  // Baseline.agency-style full-bleed 16:9 scroll-scrubbed MP4 showreel
   if (item.videoSrc) {
     const targetHref = item.liveUrl ?? `/work/${item.slug}/`;
     const isExternal = Boolean(item.liveUrl);
     return (
       <div
         ref={containerRef}
-        data-cursor="SHOWREEL ↗"
-        className="group relative overflow-hidden border border-[#1e355e] bg-[#f7f8fa]"
+        data-cursor="SCROLL ↕"
+        className="group relative overflow-hidden border border-[#1e355e] bg-[#0a0d14]"
       >
         <div className="relative aspect-video w-full overflow-hidden">
           <video
             ref={videoRef}
             src={item.videoSrc}
-            autoPlay={!prefersReduced}
             muted
-            loop
             playsInline
-            preload="metadata"
+            preload="auto"
             className="h-full w-full object-cover"
           />
           <a
