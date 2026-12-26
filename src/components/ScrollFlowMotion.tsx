@@ -76,10 +76,35 @@ export function ScrollFlowMotion({
   externalProgress,
 }: ScrollFlowMotionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const prefersReduced = useReducedMotion();
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
   const [timecode, setTimecode] = useState("00:00");
+
+  // Auto-play/pause real MP4 showreel strictly when visible in viewport
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || !item.videoSrc) return;
+    if (prefersReduced) {
+      vid.pause();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            vid.play().catch(() => {});
+          } else {
+            vid.pause();
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(vid);
+    return () => io.disconnect();
+  }, [item.videoSrc, prefersReduced]);
 
   // Local viewport scroll progress (used on Mobile/Tablet & fallback)
   const { scrollYProgress: localScroll } = useScroll({
@@ -128,6 +153,45 @@ export function ScrollFlowMotion({
   const barWidth = useTransform(activeDriver, [0, 1], ["0%", "100%"]);
 
   const nodeXs = [84, 241, 399, 556];
+
+  // Baseline.agency-style full-bleed 16:9 kinetic MP4 showreel when videoSrc is ready
+  if (item.videoSrc) {
+    const targetHref = item.liveUrl ?? `/work/${item.slug}/`;
+    const isExternal = Boolean(item.liveUrl);
+    return (
+      <div
+        ref={containerRef}
+        data-cursor="SHOWREEL ↗"
+        className="group relative overflow-hidden border border-[#1e355e] bg-[#f7f8fa]"
+      >
+        <div className="relative aspect-video w-full overflow-hidden">
+          <video
+            ref={videoRef}
+            src={item.videoSrc}
+            autoPlay={!prefersReduced}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover"
+          />
+          <a
+            href={targetHref}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            aria-label={`Open ${item.title}`}
+            className="absolute right-4 bottom-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#07142b] font-mono text-base text-white shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:bg-[#2563eb]"
+          >
+            ↗
+          </a>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1e355e] bg-[#0a0d14] px-4 py-2.5 font-mono text-[11px] text-[#94a3b8]">
+          <span>{item.stack.join(" · ")}</span>
+          <span className="text-[#60a5fa]">16:9 Motion Reel</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

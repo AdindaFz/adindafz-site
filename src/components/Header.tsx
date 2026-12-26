@@ -35,9 +35,19 @@ export function Header() {
         <div className="flex items-center justify-between px-6 py-4 lg:border-r lg:border-[#d8dee9] lg:px-12">
           <Link
             href="/"
-            className="font-mono text-base font-bold tracking-tight text-[#07142b] transition-colors duration-150 hover:text-[#2563eb]"
+            className="group flex items-center gap-3 font-mono text-base font-bold tracking-tight text-[#07142b] transition-colors duration-150 hover:text-[#2563eb]"
           >
-            Adinda F. J.
+            <span
+              className="inline-flex h-8 w-8 items-center justify-center bg-[#07142b] transition-colors duration-150 group-hover:bg-[#2563eb]"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 64 64" className="h-6 w-6" fill="none">
+                <rect x="8" y="50" width="48" height="6" fill="#60a5fa" />
+                <path d="M12 44L21.5 15H27.5L37 44H30.8L29 38H19.8L18 44H12ZM21.2 33H27.6L24.4 22.2L21.2 33Z" fill="#ffffff" />
+                <path d="M39 25H53V29.4L44.8 39.4H53.2V44H38.6V39.6L46.8 29.6H39V25Z" fill="#93c5fd" />
+              </svg>
+            </span>
+            <span>Adinda F. J.</span>
           </Link>
           <span className="hidden font-mono text-sm text-[#07142b] lg:inline" aria-hidden="true">
             +

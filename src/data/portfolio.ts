@@ -6,6 +6,7 @@ export interface WorkItem {
   summary: string;
   liveUrl?: string;
   liveLabel?: string;
+  videoSrc?: string;
   flow: string[];
   metrics: { value: string; label: string }[];
   stack: string[];
@@ -130,6 +131,7 @@ export const WORK_ITEMS: WorkItem[] = [
     summary: "A lightweight, zero-dependency Python + SQLite incident and log insight dashboard running live at adindafz.my.id/radar/ on a 2 GB VPS.",
     liveUrl: "https://adindafz.my.id/radar/",
     liveLabel: "Open live /radar/ ↗",
+    videoSrc: "/videos/incident-radar.mp4",
     flow: ["Nginx Logs + Docker", "5 Deterministic Rules", "SQLite Lifecycle", "Telegram Alert + UI"],
     metrics: [
       { value: "5", label: "Deterministic detection rules" },
