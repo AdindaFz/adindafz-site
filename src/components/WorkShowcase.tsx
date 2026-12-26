@@ -9,72 +9,71 @@ import { ScrollFlowMotion } from "@/components/ScrollFlowMotion";
 const CATEGORIES = ["All", "Infrastructure", "Business context", "Tooling"] as const;
 
 function ParallaxFlowCard({ item }: { item: WorkItem }) {
-  const ref = useRef<HTMLElement>(null);
-  const prefersReduced = useReducedMotion();
+  const runwayRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
+    target: runwayRef,
+    offset: ["start start", "end end"],
   });
-  const cardScale = useTransform(scrollYProgress, [0, 0.25, 1], prefersReduced ? [1, 1, 1] : [0.96, 1, 0.99]);
 
   return (
-    <motion.article
-      ref={ref}
-      style={{ scale: cardScale }}
-      className="origin-center border-b border-[#1e355e] py-12 first:pt-0 last:border-b-0 last:pb-0 will-change-transform"
+    <div
+      ref={runwayRef}
+      className="relative h-[210vh] border-b border-[#1e355e] last:border-b-0"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-sm">
-        <span className="text-[#60a5fa]">{item.category}</span>
-        <span className="text-[#94a3b8]">{item.status}</span>
-      </div>
-
-      <h3 className="mt-3 text-[1.75rem] font-bold tracking-tight text-white">
-        <Link
-          href={`/work/${item.slug}/`}
-          className="transition-colors duration-150 hover:text-[#60a5fa]"
-        >
-          {item.title}
-        </Link>
-      </h3>
-
-      {/* Scroll-scrubbed animated flow player (feels like a video advancing with scroll!) */}
-      <div className="mt-6">
-        <ScrollFlowMotion item={item} />
-      </div>
-
-      {/* Verified numbers + direct link */}
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-wrap gap-8">
-          {item.metrics.map((m) => (
-            <div key={m.label}>
-              <p className="font-mono text-2xl font-semibold text-[#10b981] tabular-nums">
-                {m.value}
-              </p>
-              <p className="font-mono text-sm text-[#94a3b8]">{m.label}</p>
-            </div>
-          ))}
+      <article className="sticky top-[67px] flex min-h-[calc(100svh-67px)] flex-col justify-center py-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs sm:text-sm">
+          <span className="text-[#60a5fa]">{item.category}</span>
+          <span className="text-[#94a3b8]">{item.status}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5">
-          {item.liveUrl && (
-            <a
-              href={item.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border border-[#2563eb] bg-[#0c1e3c] px-3.5 py-2 font-mono text-sm font-medium text-[#60a5fa] transition-colors duration-150 hover:bg-[#2563eb] hover:text-white"
-            >
-              {item.liveLabel ?? "Open live ↗"}
-            </a>
-          )}
+        <h3 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
           <Link
             href={`/work/${item.slug}/`}
-            className="font-mono text-sm font-medium text-white underline underline-offset-4 transition-colors duration-150 hover:text-[#60a5fa]"
+            className="transition-colors duration-150 hover:text-[#60a5fa]"
           >
-            Read case study ↗
+            {item.title}
           </Link>
+        </h3>
+
+        {/* Pinned video stays in place while scroll scrubs 0% -> 100% */}
+        <div className="mt-4">
+          <ScrollFlowMotion item={item} externalProgress={scrollYProgress} />
         </div>
-      </div>
-    </motion.article>
+
+        {/* Verified numbers + direct link */}
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap gap-6">
+            {item.metrics.map((m) => (
+              <div key={m.label}>
+                <p className="font-mono text-xl font-semibold text-[#10b981] tabular-nums sm:text-2xl">
+                  {m.value}
+                </p>
+                <p className="font-mono text-xs text-[#94a3b8]">{m.label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            {item.liveUrl && (
+              <a
+                href={item.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border border-[#2563eb] bg-[#0c1e3c] px-3 py-1.5 font-mono text-xs font-medium text-[#60a5fa] transition-colors duration-150 hover:bg-[#2563eb] hover:text-white sm:text-sm"
+              >
+                {item.liveLabel ?? "Open live ↗"}
+              </a>
+            )}
+            <Link
+              href={`/work/${item.slug}/`}
+              className="font-mono text-xs font-medium text-white underline underline-offset-4 transition-colors duration-150 hover:text-[#60a5fa] sm:text-sm"
+            >
+              Read case study ↗
+            </Link>
+          </div>
+        </div>
+      </article>
+    </div>
   );
 }
 

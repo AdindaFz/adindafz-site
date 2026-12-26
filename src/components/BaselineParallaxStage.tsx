@@ -15,22 +15,89 @@ import { WorkShowcase } from "@/components/WorkShowcase";
 import { ServerDepthVisual } from "@/components/ServerDepthVisual";
 import { ScrollFlowMotion } from "@/components/ScrollFlowMotion";
 
-function DesktopChapterFlow({
+function DesktopChapterPanel({
   item,
   index,
   total,
+  active,
   scrollYProgress,
 }: {
   item: WorkItem;
   index: number;
   total: number;
+  active: boolean;
   scrollYProgress: MotionValue<number>;
 }) {
-  const span = 0.72 / total;
-  const start = Math.max(0.2, 0.24 + index * span - span * 0.25);
-  const end = Math.min(0.98, 0.24 + (index + 1) * span + span * 0.15);
+  const slice = 0.72 / total;
+  const start = 0.26 + index * slice;
+  const end = start + slice * 0.92;
   const cardProgress = useTransform(scrollYProgress, [start, end], [0, 1]);
-  return <ScrollFlowMotion item={item} externalProgress={cardProgress} />;
+
+  return (
+    <motion.article
+      aria-hidden={!active}
+      initial={false}
+      animate={{
+        opacity: active ? 1 : 0,
+        y: active ? 0 : 18,
+      }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className={`absolute inset-0 flex flex-col justify-center px-10 py-6 ${
+        active ? "pointer-events-auto z-10" : "pointer-events-none z-0"
+      }`}
+    >
+      <div className="flex items-baseline justify-between font-mono text-sm">
+        <span className="text-[#60a5fa]">{item.category}</span>
+        <span className="text-[#94a3b8]">{item.status}</span>
+      </div>
+
+      <h3 className="mt-2 text-3xl font-bold tracking-tight text-white">
+        <Link
+          href={`/work/${item.slug}/`}
+          className="transition-colors duration-150 hover:text-[#60a5fa]"
+        >
+          {item.title}
+        </Link>
+      </h3>
+
+      <div className="mt-4">
+        <ScrollFlowMotion item={item} externalProgress={cardProgress} />
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap gap-7 font-mono">
+          {item.metrics.map((m) => (
+            <div key={m.label}>
+              <p className="text-2xl font-semibold text-[#10b981] tabular-nums">
+                {m.value}
+              </p>
+              <p className="text-xs text-[#94a3b8]">{m.label}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-4">
+          {item.liveUrl && (
+            <a
+              href={item.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="LIVE ↗"
+              className="border border-[#2563eb] bg-[#0c1e3c] px-3 py-1.5 font-mono text-sm font-medium text-[#60a5fa] transition-colors duration-150 hover:bg-[#2563eb] hover:text-white"
+            >
+              {item.liveLabel ?? "Live ↗"}
+            </a>
+          )}
+          <Link
+            href={`/work/${item.slug}/`}
+            className="font-mono text-sm font-medium text-white underline underline-offset-4 transition-colors duration-150 hover:text-[#60a5fa]"
+          >
+            Open ↗
+          </Link>
+        </div>
+      </div>
+    </motion.article>
+  );
 }
 
 const CHAPTERS = [
@@ -130,18 +197,17 @@ export function BaselineParallaxStage() {
   const cobaltY = useTransform(scrollYProgress, [0, 0.16, 1], [0, -110, -110]);
   const cobaltOpacity = useTransform(scrollYProgress, [0, 0.14, 1], [1, 0, 0]);
 
-  const trackY = useTransform(scrollYProgress, [0.2, 0.96], [0, -maxTravel]);
   const ringRotate = useTransform(scrollYProgress, [0, 0.42], [0, 220]);
   const progressWidth = useTransform(scrollYProgress, [0.2, 0.96], ["0%", "100%"]);
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     setInDarkPhase(latest >= 0.15);
-    if (latest < 0.28) {
+    if (latest < 0.26) {
       setActiveChapter(0);
-      const sub = Math.min(3, Math.max(0, Math.floor(((latest - 0.04) / 0.24) * 4)));
+      const sub = Math.min(3, Math.max(0, Math.floor(((latest - 0.03) / 0.23) * 4)));
       setOpsIndex(sub);
     } else {
-      const workProgress = (latest - 0.28) / 0.68;
+      const workProgress = (latest - 0.26) / 0.72;
       const idx = Math.min(
         WORK_ITEMS.length,
         Math.max(1, 1 + Math.floor(workProgress * WORK_ITEMS.length))
@@ -161,11 +227,11 @@ export function BaselineParallaxStage() {
 
   return (
     <>
-      {/* ==================== DESKTOP (>=1024px): PRECISION 50/50 ALIGNED VARIATION A ==================== */}
+      {/* ==================== DESKTOP (>=1024px): PINNED STAY-TO-PLAY VARIATION A ==================== */}
       <div
         ref={runwayRef}
         id="work"
-        className="relative hidden lg:block h-[500vh]"
+        className="relative hidden lg:block h-[920vh]"
       >
         <motion.div
           style={{
@@ -324,19 +390,29 @@ export function BaselineParallaxStage() {
             )}
           </div>
 
-          {/* LAYER 3A (z-20, 1.0x): BOTTOM-RIGHT DARK BLUE MONOLITH */}
+          {/* LAYER 3A (z-20, 1.0x): BOTTOM-RIGHT DARK BLUE PINNED STAGE (1 PROJECT STAYS AT A TIME) */}
           <div
             ref={viewportRef}
             data-cursor="stage"
             className="relative z-20 col-start-3 row-start-3 h-full w-full overflow-hidden bg-[#07142b] text-[#f8fafc]"
           >
+            {/* Hidden dummy ref to keep state stable */}
+            <div ref={trackRef} className="hidden" aria-hidden="true" />
+
+            {/* CHAPTER 0: OPS LOOP (stays pinned until scroll >= 0.26) */}
             <motion.div
-              ref={trackRef}
-              style={{ y: trackY }}
-              className="will-change-transform px-10 pb-24 pt-8"
+              aria-hidden={activeChapter !== 0}
+              initial={false}
+              animate={{
+                opacity: activeChapter === 0 ? 1 : 0,
+                y: activeChapter === 0 ? 0 : -24,
+              }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className={`absolute inset-0 flex flex-col justify-center px-10 py-6 ${
+                activeChapter === 0 ? "pointer-events-auto z-10" : "pointer-events-none z-0"
+              }`}
             >
-              {/* CHAPTER 0: SPACED OPS LOOP + TRANSPARENT 3-LAYER SERVER STACK */}
-              <div className="min-h-[76vh] border-b border-[#1e355e] pb-14">
+              <div>
                 <div className="flex items-center justify-between font-mono text-sm">
                   <span className="text-[#60a5fa]">Ops loop</span>
                   <a
@@ -349,13 +425,13 @@ export function BaselineParallaxStage() {
                   </a>
                 </div>
 
-                {/* Spacious Ops Loop (zero text overlap between buttons and center label!) */}
-                <div className="mt-6 grid grid-cols-[290px_1fr] items-center gap-8">
-                  <div className="relative mx-auto flex h-[280px] w-[290px] items-center justify-center">
+                {/* Spacious Ops Loop */}
+                <div className="mt-5 grid grid-cols-[270px_1fr] items-center gap-6">
+                  <div className="relative mx-auto flex h-[250px] w-[270px] items-center justify-center">
                     <motion.svg
                       style={{ rotate: prefersReduced ? 0 : ringRotate }}
                       viewBox="0 0 260 260"
-                      className="h-[220px] w-[220px]"
+                      className="h-[205px] w-[205px]"
                       aria-hidden="true"
                     >
                       <line x1="130" y1="14" x2="130" y2="246" stroke="#13294e" strokeWidth="1" />
@@ -397,7 +473,7 @@ export function BaselineParallaxStage() {
                     })}
                   </div>
 
-                  {/* Human-friendly status box (no raw localhost:3001!) */}
+                  {/* Human-friendly status box */}
                   <div className="border border-[#1e355e] bg-[#0a0d14] p-5 font-mono text-sm">
                     <p className="font-semibold text-[#60a5fa]">
                       {activeOps.step}. {activeOps.title}
@@ -409,86 +485,30 @@ export function BaselineParallaxStage() {
                   </div>
                 </div>
 
-                {/* Step 2 Transparent 3-Layer Architectural SVG */}
-                <div className="mt-10 border-t border-[#1e355e] pt-8">
-                  <div className="flex items-center justify-between font-mono text-sm">
+                {/* Transparent 3-Layer Architectural SVG */}
+                <div className="mt-6 border-t border-[#1e355e] pt-5">
+                  <div className="flex items-center justify-between font-mono text-xs">
                     <span className="text-[#60a5fa]">3-layer architecture</span>
-                    <span className="text-[#94a3b8]">Scroll separates each layer</span>
+                    <span className="text-[#94a3b8]">Scroll down — each project stays pinned while its video plays</span>
                   </div>
-                  <div className="mt-4">
-                    <ServerDepthVisual />
+                  <div className="mt-2">
+                    <ServerDepthVisual compact />
                   </div>
                 </div>
               </div>
-
-              {/* CHAPTERS 1..5: SCROLL-SCRUBBED MOTION FLOWS + CONTEXTUAL METRICS */}
-              <div className="divide-y divide-[#1e355e]">
-                {WORK_ITEMS.map((item, idx) => (
-                  <article key={item.slug} className="py-14">
-                    <div className="flex items-baseline justify-between font-mono text-sm">
-                      <span className="text-[#60a5fa]">{item.category}</span>
-                      <span className="text-[#94a3b8]">{item.status}</span>
-                    </div>
-
-                    <h3 className="mt-2.5 text-3xl font-bold tracking-tight text-white">
-                      <Link
-                        href={`/work/${item.slug}/`}
-                        className="transition-colors duration-150 hover:text-[#60a5fa]"
-                      >
-                        {item.title}
-                      </Link>
-                    </h3>
-
-                    <div className="mt-5">
-                      <DesktopChapterFlow
-                        item={item}
-                        index={idx}
-                        total={WORK_ITEMS.length}
-                        scrollYProgress={scrollYProgress}
-                      />
-                    </div>
-
-                    <div className="mt-5 flex items-end justify-between gap-6">
-                      <div className="flex flex-wrap gap-8 font-mono">
-                        {item.metrics.map((m) => (
-                          <div key={m.label}>
-                            <p className="text-2xl font-semibold text-[#10b981] tabular-nums">
-                              {m.value}
-                            </p>
-                            <p className="text-sm text-[#94a3b8]">{m.label}</p>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="flex items-center gap-4">
-                        {item.liveUrl && (
-                          <a
-                            href={item.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-cursor="LIVE ↗"
-                            className="border border-[#2563eb] bg-[#0c1e3c] px-3 py-1.5 font-mono text-sm font-medium text-[#60a5fa] transition-colors duration-150 hover:bg-[#2563eb] hover:text-white"
-                          >
-                            {item.liveLabel ?? "Live ↗"}
-                          </a>
-                        )}
-                        <Link
-                          href={`/work/${item.slug}/`}
-                          className="font-mono text-sm font-medium text-white underline underline-offset-4 transition-colors duration-150 hover:text-[#60a5fa]"
-                        >
-                          Open ↗
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
             </motion.div>
 
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#07142b]"
-            />
+            {/* CHAPTERS 1..5: EACH PROJECT STAYS PINNED WHILE ITS VIDEO PLAYS 0% -> 100% */}
+            {WORK_ITEMS.map((item, idx) => (
+              <DesktopChapterPanel
+                key={item.slug}
+                item={item}
+                index={idx}
+                total={WORK_ITEMS.length}
+                active={activeChapter === idx + 1}
+                scrollYProgress={scrollYProgress}
+              />
+            ))}
           </div>
         </motion.div>
       </div>
