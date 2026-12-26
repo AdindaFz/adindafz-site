@@ -66,19 +66,33 @@ export function LiveStatusPanel() {
           <span className="text-[#10b981]">HTTPS · Port 443</span>
         </div>
         <div className="flex items-center justify-between py-3">
+          <span>adindafz.my.id/radar/ (Incident Radar)</span>
+          <span className="text-[#10b981]">127.0.0.1:8090 · systemd</span>
+        </div>
+        <div className="flex items-center justify-between py-3">
           <span>status.adindafz.my.id (Uptime Kuma v2)</span>
           <span className="text-[#10b981]">127.0.0.1:3001</span>
         </div>
       </div>
 
-      <a
-        href="https://status.adindafz.my.id"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-5 inline-block bg-white px-4 py-2.5 text-sm font-medium text-[#07142b] transition-colors duration-150 hover:bg-[#60a5fa]"
-      >
-        Open status.adindafz.my.id ↗
-      </a>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <a
+          href="https://adindafz.my.id/radar/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block bg-[#2563eb] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1d4ed8]"
+        >
+          Open Incident Radar ↗
+        </a>
+        <a
+          href="https://status.adindafz.my.id"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block bg-white px-4 py-2.5 text-sm font-medium text-[#07142b] transition-colors duration-150 hover:bg-[#60a5fa]"
+        >
+          Open status.adindafz.my.id ↗
+        </a>
+      </div>
     </div>
   );
 }

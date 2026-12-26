@@ -4,6 +4,8 @@ export interface WorkItem {
   status: string;
   title: string;
   summary: string;
+  liveUrl?: string;
+  liveLabel?: string;
   flow: string[];
   metrics: { value: string; label: string }[];
   stack: string[];
@@ -67,7 +69,7 @@ export const OPS_LOOP_STEPS: OpsStep[] = [
     title: "Document",
     summary: "Save every fix as a clean runbook so recovery never relies on memory.",
     command: "save runbook → /notes",
-    output: "4 real troubleshooting notes documented and searchable",
+    output: "7 real troubleshooting notes documented and searchable",
     note: "Published openly in /notes as an operational log.",
   },
 ];
@@ -78,26 +80,28 @@ export const WORK_ITEMS: WorkItem[] = [
     category: "Infrastructure",
     status: "Live",
     title: "Self-hosted VPS blueprint",
-    summary: "An Ubuntu 24.04 server hardened from scratch with SSH keys, UFW, Fail2ban, swap, Docker, Nginx HTTPS, and public monitoring.",
-    flow: ["SumoPod DNS", "UFW (22, 80, 443)", "Nginx TLS", "Static site + Kuma :3001"],
+    summary: "An Ubuntu 24.04 server hardened from scratch with SSH keys, UFW, Fail2ban, Nginx security headers, daily SHA256 backups, and Uptime Kuma Telegram alerts.",
+    liveUrl: "https://status.adindafz.my.id/",
+    liveLabel: "Open live status ↗",
+    flow: ["SumoPod DNS", "UFW (22, 80, 443)", "Nginx Hardened TLS", "Static + Kuma + Cron Backup"],
     metrics: [
       { value: "1", label: "Self-managed VPS (2 GB RAM)" },
-      { value: "3", label: "Open firewall ports" },
-      { value: "2 GB", label: "Configured swap" },
+      { value: "5", label: "Active security headers" },
+      { value: "7d", label: "Automated SHA256 backup retention" },
     ],
-    stack: ["Ubuntu 24.04", "Nginx", "Docker Compose", "UFW", "Fail2ban", "Let's Encrypt", "Uptime Kuma v2"],
+    stack: ["Ubuntu 24.04", "Nginx", "Docker Compose", "UFW", "Fail2ban", "Let's Encrypt", "Uptime Kuma v2", "Telegram Bot"],
     role: "Solo setup and operations",
-    context: "Personal VPS hosting adindafz.my.id and status.adindafz.my.id",
+    context: "Personal VPS hosting adindafz.my.id, status.adindafz.my.id, and adindafz.my.id/radar/",
     timeframe: "Dec 2026",
     plainEnglish: [
-      "Visitors only reach Nginx over HTTPS; Uptime Kuma stays bound to localhost (127.0.0.1).",
-      "Password and root SSH logins are disabled; access uses a dedicated ed25519 key.",
-      "Static Next.js output served by Nginx keeps memory usage low on a 2 GB server.",
+      "Visitors only reach Nginx over HTTPS with HSTS, rate limiting (HTTP 429), and dotfile blocking; internal services stay bound to 127.0.0.1.",
+      "Password and root SSH logins are disabled; daily cron backups archive Uptime Kuma data and Nginx configs with SHA256 verification and restore drills.",
+      "Uptime Kuma v2 monitors the live domain and dispatches real-time Telegram alerts on downtime.",
     ],
     decisions: [
-      "Chose Docker Compose over Kubernetes because a single 2 GB VPS does not need cluster overhead.",
-      "Bound Uptime Kuma strictly to 127.0.0.1:3001 so Docker cannot bypass UFW rules.",
-      "Served this portfolio as a static Nginx export instead of keeping a persistent Node server in RAM.",
+      "Chose Docker Compose + systemd over Kubernetes because a single 2 GB VPS does not need cluster overhead.",
+      "Extracted Nginx security headers into /etc/nginx/snippets/security-headers.conf so location-level Cache-Control blocks never drop parent headers.",
+      "Used limit_req_status 429 instead of default 503 so downstream log monitoring cleanly separates rate limits from real 5xx errors.",
     ],
     problems: [
       {
@@ -114,38 +118,51 @@ export const WORK_ITEMS: WorkItem[] = [
       },
     ],
     nextSteps: [
-      "Automate static deployment via GitHub Actions with rsync and post-deploy health checks.",
-      "Run and document a scheduled database backup restore drill into an isolated container.",
-      "Connect Uptime Kuma downtime alerts to Telegram.",
+      "Re-run GitHub Actions auto-deploy once personal account billing hold is cleared (workflow ready in .github/workflows/deploy.yml).",
+      "Add off-site encrypted backup copy to object storage alongside local 7-day retention.",
     ],
   },
   {
     slug: "incident-notes",
     category: "Infrastructure",
-    status: "Live · Log-first plan in progress",
-    title: "Incident notes and log-first ops",
-    summary: "Real server troubleshooting runbooks and a lean log-first monitoring approach sized for small self-hosted VPS teams.",
-    flow: ["Nginx and Docker logs", "Rule check", "Runbook", "Verified fix"],
+    status: "Live · /radar/",
+    title: "Incident Radar (log-first dashboard)",
+    summary: "A lightweight, zero-dependency Python + SQLite incident and log insight dashboard running live at adindafz.my.id/radar/ on a 2 GB VPS.",
+    liveUrl: "https://adindafz.my.id/radar/",
+    liveLabel: "Open live /radar/ ↗",
+    flow: ["Nginx Logs + Docker", "5 Deterministic Rules", "SQLite Lifecycle", "Telegram Alert + UI"],
     metrics: [
-      { value: "4", label: "Documented real fixes" },
-      { value: "0", label: "Heavy ITSM agents required" },
+      { value: "5", label: "Deterministic detection rules" },
+      { value: "~25 MB", label: "RAM footprint (128M cap)" },
+      { value: "30s", label: "Live collector scan interval" },
     ],
-    stack: ["Nginx Logs", "Docker Logs", "UFW", "Bash", "Uptime Kuma"],
-    role: "Operations and documentation",
-    context: "Personal lab and VPS troubleshooting archive",
-    timeframe: "Ongoing",
+    stack: ["Python 3 Stdlib", "SQLite", "systemd", "Nginx Logs", "Docker Health", "Telegram Bot"],
+    role: "Solo design, build, and operations",
+    context: "Live public read-only dashboard at adindafz.my.id/radar/ with token-gated admin actions",
+    timeframe: "Dec 2026",
     plainEnglish: [
-      "Enterprise ITSM tools like Ivanti are built for large multi-division ticket queues, which is heavy for one or two servers.",
-      "A log-first approach inspects Nginx 5xx spikes and container health directly so failures surface early.",
-      "Every resolved issue is written down with symptom, command checked, root cause, fix, and prevention.",
+      "Enterprise ITSM tools like Ivanti and ELK stacks are too heavy for a single 2 GB VPS, so I built a lean log-first alternative.",
+      "Every 30 seconds, the collector parses live Nginx access logs (with SHA256 IP masking), checks Docker container state, and reads host RAM/Disk/Load vitals.",
+      "Five deterministic rules (5xx errors, 404/403 scanner spikes, HTTP 429 rate limits, container down, and >85% resource pressure) open SQLite incidents with runbook commands and Telegram alerts.",
     ],
     decisions: [
-      "Start with deterministic regex and threshold checks before involving any LLM summarization.",
-      "Keep automatic remediation strictly scoped to safe container restarts; config changes stay human-reviewed.",
+      "Built on pure Python 3 standard library + SQLite with zero pip dependencies to keep RAM around 25 MB under systemd MemoryMax=128M.",
+      "Ran under least-privilege Linux groups (User=ubuntu, Group=adm, SupplementaryGroups=docker) instead of root.",
+      "Separated public read-only visibility from token-gated admin transitions (OPEN → INVESTIGATING → RESOLVED).",
+    ],
+    problems: [
+      {
+        title: "Avoiding privacy leaks from raw visitor IPs",
+        detail: "Hashed every client IP with a server-side salt (sha256[:8] → ip#xxxxxxxx) before storing or rendering signals publicly.",
+      },
+      {
+        title: "Preventing self-polling noise in log metrics",
+        detail: "Filtered /radar/api/ paths out of the Nginx traffic summary so dashboard refreshes never distort site traffic counters.",
+      },
     ],
     nextSteps: [
-      "Write a lightweight hourly Nginx 5xx summary script as the first step of Incident Radar.",
-      "Publish two new operational notes each month.",
+      "Add optional weekly Markdown incident digest export for /notes.",
+      "Add log-retention rollover metrics to track 30-day 4xx/5xx trends.",
     ],
   },
   {
@@ -236,6 +253,39 @@ export const WORK_ITEMS: WorkItem[] = [
 ];
 
 export const RUNBOOK_NOTES: RunbookNote[] = [
+  {
+    id: "ssh-copy-id-skip",
+    date: "2026-12-26",
+    category: "SSH",
+    title: "Why ssh-copy-id skipped a new CI/CD deploy key",
+    symptom: "Running ssh-copy-id -i ~/.ssh/gh_deploy_adindafz.pub printed WARNING: All keys were skipped because they already exist.",
+    checked: "Tested isolated key auth with ssh -i ~/.ssh/gh_deploy_adindafz -o IdentitiesOnly=yes ubuntu@<host>.",
+    cause: "Because ~/.ssh/config already authenticated using the primary key, ssh-copy-id assumed the new deploy key was already installed.",
+    fix: "Appended the public key explicitly to ~/.ssh/authorized_keys and verified passwordless login with -o IdentitiesOnly=yes.",
+    prevention: "Always verify newly created automation keys with IdentitiesOnly=yes before adding them to CI secrets.",
+  },
+  {
+    id: "nginx-header-inheritance",
+    date: "2026-12-26",
+    category: "Nginx",
+    title: "Preserving security headers across Nginx location blocks",
+    symptom: "Adding Cache-Control inside location /_next/static/ silently dropped server-level HSTS and X-Content-Type-Options headers.",
+    checked: "curl -s -I https://adindafz.my.id/ and verified response headers on static, API, and 404 routes.",
+    cause: "Nginx drops all parent add_header directives whenever a child location defines its own add_header.",
+    fix: "Moved server_tokens off and all 5 security headers (with always flag) into /etc/nginx/snippets/security-headers.conf and included it explicitly.",
+    prevention: "Keep shared security headers in a single reusable Nginx snippet and verify headers with curl after every config change.",
+  },
+  {
+    id: "backup-restore-drill",
+    date: "2026-12-26",
+    category: "Docker",
+    title: "Verifying daily Uptime Kuma + Nginx backups with a restore drill",
+    symptom: "Scheduled cron backups are risky if archive corruption or missing files go unnoticed until an outage.",
+    checked: "sha256sum -c <archive>.sha256 && tar -xzf <archive> -C /tmp/restore-drill && ls -la /tmp/restore-drill.",
+    cause: "Untested backups often miss SQLite WAL files or Nginx snippet dependencies.",
+    fix: "Automated ~/infra/scripts/backup-infra.sh (docker cp + Nginx configs + SHA256 + 7-day retention) and verified clean extraction in /tmp/restore-drill.",
+    prevention: "Treat SHA256 checksum verification and periodic restore drills as part of the backup setup itself.",
+  },
   {
     id: "uptime-kuma-v2",
     date: "2026-12-25",
@@ -335,14 +385,39 @@ PermitRootLogin no
 PubkeyAuthentication yes`,
   },
   {
-    path: "scripts/backup-db.sh",
-    why: "Creates compressed daily PostgreSQL backups and prunes archives older than 7 days.",
+    path: "systemd/incident-radar.service",
+    why: "Runs Incident Radar with least-privilege log/Docker read groups and a hard 128 MB memory cap.",
+    code: `[Unit]
+Description=Incident Radar — Lightweight Incident & Log Insight Dashboard
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=adm
+SupplementaryGroups=docker
+WorkingDirectory=/home/ubuntu/infra/incident-radar
+EnvironmentFile=/home/ubuntu/infra/incident-radar/.env
+ExecStart=/usr/bin/python3 /home/ubuntu/infra/incident-radar/app.py
+Restart=always
+RestartSec=5
+MemoryMax=128M
+CPUQuota=40%`,
+  },
+  {
+    path: "scripts/backup-infra.sh",
+    why: "Archives Uptime Kuma data and Nginx hardening configs daily with SHA256 checksums and 7-day retention.",
     code: `#!/usr/bin/env bash
 set -euo pipefail
-STAMP=$(date +%Y%m%d-%H%M)
-mkdir -p /var/backups/postgres
-docker exec postgres pg_dumpall -U postgres | gzip > "/var/backups/postgres/db-\${STAMP}.sql.gz"
-find /var/backups/postgres -name "*.sql.gz" -mtime +7 -delete`,
+STAMP=$(date +"%Y-%m-%d_%H%M%S")
+ARCHIVE="$HOME/backups/infra-$STAMP.tar.gz"
+WORK_DIR=$(mktemp -d)
+trap 'rm -rf "$WORK_DIR"' EXIT
+docker cp uptime_kuma:/app/data "$WORK_DIR/uptime-kuma-data"
+cp /etc/nginx/sites-available/adindafz "$WORK_DIR/"
+tar -czf "$ARCHIVE" -C "$WORK_DIR" .
+sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+find "$HOME/backups" -name "infra-*.tar.gz*" -mtime +7 -delete`,
   },
 ];
 

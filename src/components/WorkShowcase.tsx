@@ -69,12 +69,24 @@ function ParallaxFlowCard({ item }: { item: WorkItem }) {
           ))}
         </div>
 
-        <Link
-          href={`/work/${item.slug}/`}
-          className="font-mono text-sm font-medium text-white underline underline-offset-4 transition-colors duration-150 hover:text-[#60a5fa]"
-        >
-          Read case study ↗
-        </Link>
+        <div className="flex flex-wrap items-center gap-5">
+          {item.liveUrl && (
+            <a
+              href={item.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border border-[#2563eb] bg-[#0c1e3c] px-3.5 py-2 font-mono text-sm font-medium text-[#60a5fa] transition-colors duration-150 hover:bg-[#2563eb] hover:text-white"
+            >
+              {item.liveLabel ?? "Open live ↗"}
+            </a>
+          )}
+          <Link
+            href={`/work/${item.slug}/`}
+            className="font-mono text-sm font-medium text-white underline underline-offset-4 transition-colors duration-150 hover:text-[#60a5fa]"
+          >
+            Read case study ↗
+          </Link>
+        </div>
       </div>
     </article>
   );

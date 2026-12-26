@@ -57,6 +57,9 @@ export default function LivePage() {
               Recent changelog
             </h2>
             <ul className="mt-4 space-y-3 font-mono text-sm text-[#cbd5e1]">
+              <li>2026-12-26 · Launched Incident Radar (/radar/): zero-dependency Python + SQLite log &amp; Docker incident dashboard with Telegram alerting.</li>
+              <li>2026-12-26 · Automated daily SHA256 backups + restore drill (cron) and connected Uptime Kuma v2 alerts to Telegram.</li>
+              <li>2026-12-26 · Hardened Nginx with reusable security headers snippet, HTTP 429 rate limiting, custom 404.html, and live /api/status proxy.</li>
               <li>2026-12-26 · Built static Next.js portfolio with Swiss Dark Blue layout and scroll-linked Ops Loop.</li>
               <li>2026-12-25 · Hardened Ubuntu 24.04 VPS (ed25519 SSH, UFW, Fail2ban, swap), Nginx TLS, and Uptime Kuma v2.</li>
             </ul>

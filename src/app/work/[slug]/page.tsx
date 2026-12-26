@@ -39,6 +39,19 @@ export default async function CaseStudyPage({
 
             <p className="mt-4 text-base text-[#52607a]">{item.summary}</p>
 
+            {item.liveUrl && (
+              <div className="mt-6">
+                <a
+                  href={item.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block bg-[#2563eb] px-4 py-2.5 font-mono text-sm font-medium text-white transition-colors duration-150 hover:bg-[#07142b]"
+                >
+                  {item.liveLabel ?? "Open live ↗"}
+                </a>
+              </div>
+            )}
+
             <dl className="mt-8 space-y-4 border-t border-[#d8dee9] pt-6 font-mono text-sm">
               <div>
                 <dt className="text-[#52607a]">Category and status</dt>
