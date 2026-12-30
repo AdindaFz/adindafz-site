@@ -40,8 +40,8 @@ const FLOW_META: Record<string, FlowMeta> = {
     packets: ["Edge CDN", "HTTPS Proxy", "Next.js", "PG + SES"],
     captions: [
       "Cloudflare caches static assets and shields origin server IP",
-      "Nginx reverse proxy routes traffic cleanly to internal apps",
-      "Serves internal ERP (5 users) & LMS (~500 learners/month)",
+      "Nginx reverse proxy routes traffic cleanly to internal web apps",
+      "Hosts internal ERP; supports LMS QA/QC & feature coordination",
       "Private PostgreSQL database + AWS SES transactional email",
     ],
   },
